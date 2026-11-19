@@ -1,0 +1,55 @@
+name: Bug report
+description: Something in Old Beaver's Cafe doesn't work the way it should.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing the cafe! Please don't post your own private data here.
+        Security problems: please don't report them in a public issue.
+  - type: input
+    id: page
+    attributes:
+      label: Page or API
+      description: Where did it happen?
+      placeholder: e.g. /cart or POST /api/cart
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Log in
+        2. Add 2 × Wood chips to the cart
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot or video
+      description: Drag a file here (optional).
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: e.g. Chrome 140 on Windows 11, or Playwright Chromium
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: A failing test, logs, ideas about the cause (optional).
