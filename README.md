@@ -60,7 +60,7 @@ Other commands:
 ## Found a bug?
 Great, that's the point! Please open an issue in this repo with the **Bug report** form: steps, what you expected, what happened, and a screenshot if you can.
 
-Found a security problem? Please don't post it in a public issue. Use **[Report a vulnerability](https://github.com/ovtest/oldbeaver-cafe-tests/security/advisories/new)** (Security tab) instead, so only the store owner can read it.
+Found a security problem? Please don't post it in a public issue. Send a private LinkedIn message to the person who shared the cafe instead.
 
 ## License
 MIT, see [LICENSE](LICENSE). Copy it, change it, use it for your own practice or portfolio.
