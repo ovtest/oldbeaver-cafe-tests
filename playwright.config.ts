@@ -8,7 +8,7 @@ try {
   // no .env file: use environment variables / defaults
 }
 
-const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
+const BASE_URL = process.env.BASE_URL ?? "https://cafe.oldbeaver.com";
 
 export default defineConfig({
   testDir: "./specs",

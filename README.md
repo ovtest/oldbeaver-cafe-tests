@@ -1,6 +1,6 @@
 # Old Beaver's Cafe — sample Playwright tests
 
-A starter test suite for **Old Beaver's Cafe**, a pretend online cafe built for practising manual and automated testing. Copy it, run it, add your own tests and try to break the store.
+A starter test suite for **[Old Beaver's Cafe](https://cafe.oldbeaver.com)**, a pretend online cafe built for practising manual and automated testing. Copy it, run it, add your own tests and try to break the store.
 
 ## What's inside
 | Folder / file | Contents |
@@ -19,13 +19,12 @@ A starter test suite for **Old Beaver's Cafe**, a pretend online cafe built for 
 ## Set up
 Needs Node.js 20 or newer.
 
-1. **Sign up once by hand** on the store's Sign up page and pick a username. The tests never create accounts themselves: the store has a user limit.
+1. **Sign up once by hand** on the store's [Sign up page](https://cafe.oldbeaver.com/signup) and pick a username. The tests never create accounts themselves: the store has a user limit.
 2. Copy `.env.example` to `.env` and fill in the store address and your username:
    ```
-   BASE_URL=https://the-store-address
+   BASE_URL=https://cafe.oldbeaver.com
    STORE_USERNAME=YourName
    ```
-   *(The online address will be added here when the store goes live.)*
 3. Install and run:
    ```bash
    npm install
@@ -44,6 +43,7 @@ Other commands:
 
 ## Good to know
 - **One user, one cart.** All tests use your user, so they run one at a time (`workers: 1`). Each test empties the cart and refills the wallet before it starts. Don't shop with the same user while the tests run.
+- **Sign up has a short "I'm human" check**, and one network can create only a few accounts per hour. That's why the tests log in with your hand-made account instead of signing up.
 - **The weekly cleanup deletes all accounts** (Sunday 00:00 UTC). If the tests suddenly say the login failed, sign up again.
 - **The kids menu has no `data-testid`** on purpose. Its tests find elements by role, label and text, the way Playwright recommends. Compare `src/pages/menu-page.ts` (test IDs) with `src/pages/kids-menu-page.ts` (no test IDs).
 - **Previous pages stay in the page, hidden.** When you move between pages inside the store (clicking links, logging in), the page you came from is kept hidden in the HTML, so going back is instant. A locator such as `getByTestId("page-title")` can then match two elements, the visible one and the hidden one, and Playwright stops with a "strict mode violation". Prefer role locators (`getByRole("heading", { name: "Your cart" })`), which skip hidden elements, or add `.filter({ visible: true })`.
@@ -60,4 +60,7 @@ Other commands:
 ## Found a bug?
 Great, that's the point! Please open an issue in this repo with the **Bug report** form: steps, what you expected, what happened, and a screenshot if you can.
 
-Please don't report security problems in a public issue; describe them privately instead (contact details come with the public launch).
+Found a security problem? Please don't post it in a public issue. Use **[Report a vulnerability](https://github.com/ovtest/oldbeaver-cafe-tests/security/advisories/new)** (Security tab) instead, so only the store owner can read it.
+
+## License
+MIT, see [LICENSE](LICENSE). Copy it, change it, use it for your own practice or portfolio.
