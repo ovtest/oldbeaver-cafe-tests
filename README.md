@@ -10,7 +10,9 @@ A starter test suite for **[Old Beaver's Cafe](https://cafe.oldbeaver.com)**, a 
 | `specs/menu.spec.ts` | Menus, sorting, Coming soon, the Cabbage Tree rule |
 | `specs/cart.spec.ts` | Add to cart, totals, quantity changes, invalid quantities, empty cart |
 | `specs/checkout.spec.ts` | Paying, farm-only dishes (cake, Cabbage Tree, mixed carts), not enough coins, the 100.00 BC order limit |
-| `specs/api.spec.ts` | Business rules through the JSON API |
+| `specs/wallet.spec.ts` | Wallet page: full wallet, payment history, Refill to 100.00 BC, `WALLET_FULL` |
+| `specs/orders.spec.ts` | My orders list, order details, Order not found |
+| `specs/api.spec.ts` | Business rules through the JSON API, and which calls need a login |
 | `src/pages/` | Page objects, one class per page |
 | `src/store-api.ts` | Helper for the store's API, used to prepare test data quickly |
 | `src/fixtures.ts` | Gives every test the page objects, and resets the cart and wallet first |
@@ -51,10 +53,10 @@ Other commands:
 - **Please keep runs gentle.** The store is shared by everyone. Run the suite now and then, not in a tight loop, and don't run many copies at once.
 
 ## Ideas for your own tests
-- Refill: spend some coins, refill, and check the wallet history.
-- Check that one user can't open another user's order.
+- Check that one user can't open another user's order (you'll need a second account).
 - Try the 10-per-dish limit from the menu page instead of the API.
-- Order history: does a new order show up first in "My orders"?
+- Double-click Pay: does the store create one order or two?
+- Open checkout, change the cart in a second tab, then pay in the first tab. What happens?
 - Mobile: run the suite with `devices["Pixel 7"]`.
 
 ## Found a bug?
