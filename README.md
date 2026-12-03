@@ -49,7 +49,7 @@ Other commands:
 | `npm run typecheck` | Check TypeScript types |
 
 ## Run on GitHub (GitHub Actions)
-[`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs the suite on GitHub's computers every day at 06:00 UTC, on every push to `main`, and when you press **Run workflow** on the Actions tab. The badge at the top shows the last result.
+[`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs the suite on GitHub's computers when you press **Run workflow** on the Actions tab. There are no scheduled runs: the cafe runs on its owner's computer and isn't always on. The run first checks that the cafe answers, and stops with a clear message if it doesn't. The badge at the top shows the last result.
 
 To use it in your own copy:
 1. Sign up on the store by hand, as above.
