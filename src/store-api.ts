@@ -58,9 +58,12 @@ export class StoreApi {
     return this.request.post("/api/cart/items", { data: { productId, quantity, parentAuthorization } });
   }
 
-  /** Raw call, so tests can check error responses too. */
-  async checkout(delivery: "cafe" | "farm" = "cafe") {
-    return this.request.post("/api/checkout", { data: { delivery } });
+  /**
+   * Raw call, so tests can check error responses too. `delivery` is a plain string so tests can send wrong
+   * values. `expectedTotalCents` is what the checkout page sends: the total the user saw (R10).
+   */
+  async checkout(delivery: string = "cafe", expectedTotalCents?: number) {
+    return this.request.post("/api/checkout", { data: { delivery, expectedTotalCents } });
   }
 
   /** Fills the cart and pays; returns the new order. Use it to prepare orders quickly. */

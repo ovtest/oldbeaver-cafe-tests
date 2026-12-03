@@ -7,9 +7,9 @@ A starter test suite for **[Old Beaver's Cafe](https://cafe.oldbeaver.com)**, a 
 |---|---|
 | `specs/smoke.spec.ts` | Is the store alive? Home page, header, 404, login redirect |
 | `specs/auth.spec.ts` | Log in, log out, return address, and username rules (forbidden characters, length, reserved words, taken). Sign-up is only tried with names that must be refused, so no account is created |
-| `specs/menu.spec.ts` | Menus, sorting, Coming soon, the Cabbage Tree rule |
+| `specs/menu.spec.ts` | Menus, every sort order on both menus, Coming soon, the Cabbage Tree rule |
 | `specs/cart.spec.ts` | Add to cart, totals, quantity changes, invalid quantities, empty cart |
-| `specs/checkout.spec.ts` | Paying, farm-only dishes (cake, Cabbage Tree, mixed carts), not enough coins, the 100.00 BC order limit |
+| `specs/checkout.spec.ts` | Paying, farm-only dishes (cake, Cabbage Tree, mixed carts), not enough coins, the 100.00 BC order limit, and edge cases: double-click Pay, two payments at once, the cart changed in another tab, wrong delivery values |
 | `specs/wallet.spec.ts` | Wallet page: full wallet, payment history, Refill to 100.00 BC, `WALLET_FULL` |
 | `specs/orders.spec.ts` | My orders list, order details, Order not found |
 | `specs/api.spec.ts` | Business rules through the JSON API, and which calls need a login |
@@ -55,9 +55,10 @@ Other commands:
 ## Ideas for your own tests
 - Check that one user can't open another user's order (you'll need a second account).
 - Try the 10-per-dish limit from the menu page instead of the API.
-- Double-click Pay: does the store create one order or two?
-- Open checkout, change the cart in a second tab, then pay in the first tab. What happens?
 - Mobile: run the suite with `devices["Pixel 7"]`.
+- Other browsers: add Firefox and WebKit projects to `playwright.config.ts`. Does anything behave differently?
+- Accessibility: scan each page with `@axe-core/playwright`.
+- Visual checks: compare page screenshots with `toHaveScreenshot()`.
 
 ## Found a bug?
 Great, that's the point! Please open an issue in this repo with the **Bug report** form: steps, what you expected, what happened, and a screenshot if you can.
