@@ -3,6 +3,8 @@
 # When:  every day at 06:00 UTC, on every push to main, and by hand (Actions tab -> Tests -> Run workflow).
 # Needs: a repository secret STORE_USERNAME (Settings -> Secrets and variables -> Actions),
 #        the same hand-made store user you put in .env. BASE_URL comes from playwright.config.ts.
+# Report: kept with every run (download), and published to https://ovtest.github.io/oldbeaver-cafe-tests/
+#         when every test passed (Settings -> Pages -> Source: GitHub Actions). In a copy it's only kept.
 #
 # After the weekly cleanup (Sunday 00:00 UTC) that user no longer exists: sign up again with the same name.
 
@@ -46,11 +48,12 @@ jobs:
         run: npm run typecheck
 
       - name: Run the tests
+        id: tests
         run: npx playwright test
         env:
           STORE_USERNAME: ${{ secrets.STORE_USERNAME }}
 
-      # The HTML report, with screenshots and traces of failed tests. Download it from the run's page.
+      # The full HTML report, with screenshots and traces of failed tests. Download it from the run's page.
       - name: Keep the report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -58,3 +61,36 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+
+      # The public web page (GitHub Pages): only in this repository, only from main, only when every test passed
+      # on the first try. The script replaces the username (it's the whole login) and refuses any report with
+      # screenshots or traces. Otherwise the page keeps showing the last good run.
+      - name: Clean the report for the public page
+        id: clean
+        if: ${{ steps.tests.outcome == 'success' && github.repository == 'ovtest/oldbeaver-cafe-tests' && github.ref == 'refs/heads/main' }}
+        run: python3 scripts/prepare_public_report.py playwright-report
+        env:
+          SCRUB_SECRET: ${{ secrets.STORE_USERNAME }}
+
+      - name: Prepare the public page
+        id: pages
+        if: ${{ steps.clean.outputs.publish == 'true' }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: playwright-report/
+    outputs:
+      publish: ${{ steps.pages.outcome == 'success' }}
+
+  report:
+    needs: test
+    if: ${{ !cancelled() && needs.test.outputs.publish == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
