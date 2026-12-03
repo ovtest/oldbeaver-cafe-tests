@@ -38,4 +38,14 @@ test.describe("logged out", () => {
     await expect(page).toHaveURL(/\/login\?next=%2Fcart$/);
     await expect(page.getByTestId("header-login")).toBeVisible();
   });
+
+  // The other pages marked 🔒 in the spec. Reading `next` from the URL avoids writing %2F by hand.
+  for (const path of ["/checkout", "/orders", "/orders/1", "/wallet"]) {
+    test(`${path} redirects to Log in`, async ({ page }) => {
+      await page.goto(path);
+
+      await expect(page).toHaveURL(/\/login\?/);
+      expect(new URL(page.url()).searchParams.get("next")).toBe(path);
+    });
+  }
 });

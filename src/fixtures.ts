@@ -3,6 +3,9 @@ import { CartPage } from "./pages/cart-page";
 import { CheckoutPage } from "./pages/checkout-page";
 import { KidsMenuPage } from "./pages/kids-menu-page";
 import { MenuPage } from "./pages/menu-page";
+import { OrderPage } from "./pages/order-page";
+import { OrdersPage } from "./pages/orders-page";
+import { WalletPage } from "./pages/wallet-page";
 import { StoreApi } from "./store-api";
 
 type Fixtures = {
@@ -12,6 +15,9 @@ type Fixtures = {
   kidsMenuPage: KidsMenuPage;
   cartPage: CartPage;
   checkoutPage: CheckoutPage;
+  walletPage: WalletPage;
+  ordersPage: OrdersPage;
+  orderPage: OrderPage;
 };
 
 export const test = base.extend<Fixtures>({
@@ -25,6 +31,9 @@ export const test = base.extend<Fixtures>({
   kidsMenuPage: async ({ page }, use) => use(new KidsMenuPage(page)),
   cartPage: async ({ page }, use) => use(new CartPage(page)),
   checkoutPage: async ({ page }, use) => use(new CheckoutPage(page)),
+  walletPage: async ({ page }, use) => use(new WalletPage(page)),
+  ordersPage: async ({ page }, use) => use(new OrdersPage(page)),
+  orderPage: async ({ page }, use) => use(new OrderPage(page)),
 });
 
 export { expect } from "@playwright/test";

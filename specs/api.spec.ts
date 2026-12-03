@@ -49,4 +49,19 @@ test.describe("API without login", () => {
     expect(res.status()).toBe(401);
     expect((await errorOf(res)).code).toBe("NOT_LOGGED_IN");
   });
+
+  const protectedCalls = [
+    { method: "GET", path: "/api/wallet" },
+    { method: "POST", path: "/api/wallet/refill" },
+    { method: "GET", path: "/api/orders" },
+    { method: "GET", path: "/api/orders/1" },
+    { method: "POST", path: "/api/checkout" },
+  ] as const;
+  for (const { method, path } of protectedCalls) {
+    test(`${method} ${path} needs a logged-in user`, async ({ request }) => {
+      const res = await request.fetch(path, { method, data: method === "POST" ? { delivery: "cafe" } : undefined });
+      expect(res.status()).toBe(401);
+      expect((await errorOf(res)).code).toBe("NOT_LOGGED_IN");
+    });
+  }
 });
