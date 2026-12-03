@@ -1,5 +1,6 @@
 import { DISHES } from "../src/constants";
 import { expect, test } from "../src/fixtures";
+import { MenuPage } from "../src/pages/menu-page";
 import { errorOf } from "../src/store-api";
 
 test.describe("checkout", () => {
@@ -78,6 +79,101 @@ test.describe("checkout", () => {
     await expect(checkoutPage.error).toHaveAttribute("data-error-code", "INSUFFICIENT_BALANCE");
     expect((await api.me()).balanceCents).toBe(3000);
     expect((await api.getCart()).itemCount).toBe(1);
+  });
+});
+
+test.describe("checkout edge cases", () => {
+  test("an empty cart has nothing to pay for", async ({ api, page }) => {
+    expect((await api.getCart()).itemCount).toBe(0);
+    await page.goto("/checkout");
+
+    await expect(page.getByTestId("checkout-empty")).toContainText("Your cart is empty, so there's nothing to pay for.");
+    await expect(page.getByTestId("checkout-pay")).toHaveCount(0);
+  });
+
+  // R9: a double-click must not pay twice. The button turns into "Paying…" and is disabled,
+  // and the server handles one payment at a time.
+  test("double-clicking Pay creates only one order", async ({ api, checkoutPage, page }) => {
+    const ordersBefore = (await api.getOrders()).length;
+    await api.addToCart(DISHES.woodChips.id, 1); // 7.99
+    await checkoutPage.goto();
+
+    await checkoutPage.pay.dblclick();
+
+    await expect(page).toHaveURL(/\/orders\/\d+\?placed=1$/);
+    expect((await api.getOrders()).length).toBe(ordersBefore + 1);
+    expect((await api.me()).balanceCents).toBe(10000 - 799);
+  });
+
+  // The same race through the API: two payments sent at the same moment.
+  test("two payments at once: one succeeds, the other finds the cart empty (API)", async ({ api }) => {
+    await api.addToCart(DISHES.woodChips.id, 1);
+
+    // Promise.all sends both requests without waiting for the first answer.
+    const [first, second] = await Promise.all([api.checkout(), api.checkout()]);
+
+    const statuses = [first.status(), second.status()].sort();
+    expect(statuses).toEqual([201, 400]);
+    const failed = first.status() === 400 ? first : second;
+    expect((await errorOf(failed)).code).toBe("CART_EMPTY");
+    expect((await api.me()).balanceCents).toBe(10000 - 799);
+  });
+
+  // R10: the checkout page remembers the total you saw. If the cart changes in another tab before you pay,
+  // the store refuses to charge a different amount.
+  test("the cart changed in another tab: Pay is refused and nothing is charged", async ({
+    api,
+    checkoutPage,
+    context,
+    page,
+  }) => {
+    await api.addToCart(DISHES.woodChips.id, 1); // 7.99
+    await checkoutPage.goto();
+    await expect(checkoutPage.total).toHaveText("7.99 BC");
+
+    // A second tab in the same browser: it shares the login cookie, like a real second tab.
+    const otherTab = await context.newPage();
+    // Fixtures belong to the first tab, so the page object for this tab is made by hand.
+    const otherMenu = new MenuPage(otherTab);
+    await otherMenu.goto();
+    await otherMenu.add(DISHES.freshGreenLeaves.id, 1); // + 12.50 (a Beavers menu dish)
+    await expect(otherMenu.message(DISHES.freshGreenLeaves.id)).toBeVisible();
+    await otherTab.close();
+
+    // Back in the first tab, which still shows the old total.
+    await page.bringToFront();
+    await checkoutPage.pay.click();
+
+    await expect(checkoutPage.error).toHaveAttribute("data-error-code", "CART_CHANGED");
+    await expect(checkoutPage.error).toContainText("Your cart changed since you opened this page.");
+    expect((await api.me()).balanceCents).toBe(10000);
+
+    // After a reload the page shows the new total and paying works.
+    await page.reload();
+    await expect(checkoutPage.total).toHaveText("20.49 BC");
+  });
+
+  const apiErrors = [
+    { why: "an unknown delivery", delivery: "home", code: "INVALID_DELIVERY", status: 400 },
+    { why: "the cafe for a farm-only dish", delivery: "cafe", farmDish: true, code: "DELIVERY_NOT_ALLOWED", status: 400 },
+    { why: "a total that doesn't match the cart", delivery: "cafe", expected: 1, code: "CART_CHANGED", status: 409 },
+  ];
+  for (const { why, delivery, farmDish, expected, code, status } of apiErrors) {
+    test(`checkout refuses ${why} with ${code} (API)`, async ({ api }) => {
+      await api.addToCart(farmDish ? DISHES.woodBirthdayCake.id : DISHES.woodChips.id, 1);
+
+      const res = await api.checkout(delivery, expected);
+
+      expect(res.status()).toBe(status);
+      expect((await errorOf(res)).code).toBe(code);
+      expect((await api.me()).balanceCents).toBe(10000); // nothing was paid
+    });
+  }
+
+  test("checkout with an empty cart answers CART_EMPTY (API)", async ({ api }) => {
+    const res = await api.checkout();
+    expect(res.status()).toBe(400);
+    expect((await errorOf(res)).code).toBe("CART_EMPTY");
   });
 });
 
