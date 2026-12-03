@@ -1,5 +1,7 @@
 # Old Beaver's Cafe — sample Playwright tests
 
+[![Tests](https://github.com/ovtest/oldbeaver-cafe-tests/actions/workflows/tests.yml/badge.svg)](https://github.com/ovtest/oldbeaver-cafe-tests/actions/workflows/tests.yml)
+
 A starter test suite for **[Old Beaver's Cafe](https://cafe.oldbeaver.com)**, a pretend online cafe built for practising manual and automated testing. Copy it, run it, add your own tests and try to break the store.
 
 ## What's inside
@@ -43,6 +45,16 @@ Other commands:
 | `npm run test:headed` | Run with a visible browser |
 | `npm run report` | Open the HTML report of the last run |
 | `npm run typecheck` | Check TypeScript types |
+
+## Run on GitHub (GitHub Actions)
+[`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs the suite on GitHub's computers every day at 06:00 UTC, on every push to `main`, and when you press **Run workflow** on the Actions tab. The badge at the top shows the last result.
+
+To use it in your own copy:
+1. Sign up on the store by hand, as above.
+2. In your repo: **Settings → Secrets and variables → Actions → New repository secret**, name `STORE_USERNAME`, value your username.
+3. Open the **Actions** tab and run **Tests**.
+
+The HTML report of each run, with screenshots of failed tests, is under **Artifacts** on the run's page. Runs never overlap, because they share one store user. Don't run the suite on your own computer while a GitHub run is going, for the same reason.
 
 ## Good to know
 - **One user, one cart.** All tests use your user, so they run one at a time (`workers: 1`). Each test empties the cart and refills the wallet before it starts. Don't shop with the same user while the tests run.
