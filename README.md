@@ -12,6 +12,7 @@ A starter test suite for **[Old Beaver's Cafe](https://cafe.oldbeaver.com)**, a 
 | `specs/checkout.spec.ts` | Paying, farm-only dishes (cake, Cabbage Tree, mixed carts), not enough coins, the 100.00 BC order limit, and edge cases: double-click Pay, two payments at once, the cart changed in another tab, wrong delivery values |
 | `specs/wallet.spec.ts` | Wallet page: full wallet, payment history, Refill to 100.00 BC, `WALLET_FULL` |
 | `specs/orders.spec.ts` | My orders list, order details, Order not found |
+| `specs/pages.spec.ts` | Header (current-page marking, links, logged in and out), footer, Reviews (pictures really load), About |
 | `specs/api.spec.ts` | Business rules through the JSON API, and which calls need a login |
 | `src/pages/` | Page objects, one class per page |
 | `src/store-api.ts` | Helper for the store's API, used to prepare test data quickly |
