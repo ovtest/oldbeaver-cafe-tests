@@ -1,6 +1,7 @@
 # Runs the Playwright suite on GitHub's computers against the live cafe.
 #
-# When:  every day at 06:00 UTC, on every push to main, and by hand (Actions tab -> Tests -> Run workflow).
+# When:  only by hand (Actions tab -> Tests -> Run workflow). The cafe runs on its owner's computer and isn't
+#        always on, so there are no scheduled or automatic runs.
 # Needs: a repository secret STORE_USERNAME (Settings -> Secrets and variables -> Actions),
 #        the same hand-made store user you put in .env. BASE_URL comes from playwright.config.ts.
 # Report: kept with every run (download), and published to https://ovtest.github.io/oldbeaver-cafe-tests/
@@ -11,10 +12,6 @@
 name: Tests
 
 on:
-  schedule:
-    - cron: "0 6 * * *"
-  push:
-    branches: [main]
   workflow_dispatch:
 
 # All tests share ONE store user (one cart, one wallet). Two runs at the same time would change each
@@ -30,7 +27,17 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      BASE_URL: https://cafe.oldbeaver.com
     steps:
+      # Fails in seconds with a clear message when the cafe's computer is off, instead of 116 failed tests.
+      - name: Is the cafe open?
+        run: |
+          if ! curl -fsS --max-time 20 --retry 2 --retry-delay 10 --retry-all-errors "$BASE_URL/api/health"; then
+            echo "::error::The cafe at $BASE_URL doesn't answer. It runs on its owner's computer, which may be off. Try again later."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
