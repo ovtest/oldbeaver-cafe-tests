@@ -1,6 +1,8 @@
 import { test as base } from "@playwright/test";
 import { CartPage } from "./pages/cart-page";
 import { CheckoutPage } from "./pages/checkout-page";
+import { Header } from "./pages/header";
+import { ReviewsPage } from "./pages/reviews-page";
 import { KidsMenuPage } from "./pages/kids-menu-page";
 import { MenuPage } from "./pages/menu-page";
 import { OrderPage } from "./pages/order-page";
@@ -18,6 +20,8 @@ type Fixtures = {
   walletPage: WalletPage;
   ordersPage: OrdersPage;
   orderPage: OrderPage;
+  header: Header;
+  reviewsPage: ReviewsPage;
 };
 
 export const test = base.extend<Fixtures>({
@@ -34,6 +38,8 @@ export const test = base.extend<Fixtures>({
   walletPage: async ({ page }, use) => use(new WalletPage(page)),
   ordersPage: async ({ page }, use) => use(new OrdersPage(page)),
   orderPage: async ({ page }, use) => use(new OrderPage(page)),
+  header: async ({ page }, use) => use(new Header(page)),
+  reviewsPage: async ({ page }, use) => use(new ReviewsPage(page)),
 });
 
 export { expect } from "@playwright/test";
