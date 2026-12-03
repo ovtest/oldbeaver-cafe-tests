@@ -4,6 +4,8 @@
 
 A starter test suite for **[Old Beaver's Cafe](https://cafe.oldbeaver.com)**, a pretend online cafe built for practising manual and automated testing. Copy it, run it, add your own tests and try to break the store.
 
+**The latest passing test run:** [the Playwright report](https://ovtest.github.io/oldbeaver-cafe-tests/), every test with its steps and timing (the store user's name is replaced with `test-user`).
+
 ## What's inside
 | Folder / file | Contents |
 |---|---|
@@ -54,7 +56,7 @@ To use it in your own copy:
 2. In your repo: **Settings → Secrets and variables → Actions → New repository secret**, name `STORE_USERNAME`, value your username.
 3. Open the **Actions** tab and run **Tests**.
 
-The HTML report of each run, with screenshots of failed tests, is under **Artifacts** on the run's page. Runs never overlap, because they share one store user. Don't run the suite on your own computer while a GitHub run is going, for the same reason.
+The HTML report of each run, with screenshots of failed tests, is under **Artifacts** on the run's page. When every test passed, a cleaned copy also goes to this repo's GitHub Pages site (the link at the top); in your own copy, turn that on under **Settings → Pages → Source: GitHub Actions** and change the repository name in the workflow. Runs never overlap, because they share one store user. Don't run the suite on your own computer while a GitHub run is going, for the same reason.
 
 ## Good to know
 - **One user, one cart.** All tests use your user, so they run one at a time (`workers: 1`). Each test empties the cart and refills the wallet before it starts. Don't shop with the same user while the tests run.
